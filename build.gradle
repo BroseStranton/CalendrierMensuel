@@ -1,0 +1,33 @@
+plugins {
+    id 'com.android.application' version '8.13.0'
+}
+
+android {
+    namespace 'com.tobiaskuban.android.monthcalendarwidgetfoss'
+    compileSdk 35
+
+    defaultConfig {
+        minSdk 16
+        targetSdk 29   // Android 10
+    }
+
+    // Le projet utilise l'ancienne organisation des dossiers
+    sourceSets {
+        main {
+            manifest.srcFile 'AndroidManifest.xml'
+            java.srcDirs = ['src']
+            aidl.srcDirs = ['src']
+            res.srcDirs = ['res']
+        }
+    }
+
+    buildFeatures {
+        aidl true
+        buildConfig true
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+}
