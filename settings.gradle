@@ -13,4 +13,4 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "MonthCalendarWidget2FOSS"
+rootProject.name = "CalendrierMensuel"
