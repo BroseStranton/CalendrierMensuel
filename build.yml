@@ -1,0 +1,40 @@
+name: Compiler l'APK
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v7
+
+      - name: Installer Java 17
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Installer Gradle
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          gradle-version: '8.13'
+          cache-disabled: true
+
+      - name: Adapter l'ancien projet
+        run: |
+          sed -i '/^ *package="com\.tobiaskuban[^"]*"$/d' AndroidManifest.xml
+          rm -f res/drawable-nodpi/widget_preview_svg.svg
+
+      - name: Compiler
+        run: gradle assembleDebug --stacktrace
+
+      - name: Publier l'APK
+        uses: actions/upload-artifact@v7
+        with:
+          name: MonthCalendarWidget-APK
+          path: build/outputs/apk/debug/*.apk
+          if-no-files-found: error
