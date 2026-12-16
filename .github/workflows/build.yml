@@ -22,12 +22,6 @@ jobs:
         uses: gradle/actions/setup-gradle@v6
         with:
           gradle-version: '8.13'
-          cache-disabled: true
-
-      - name: Adapter l'ancien projet
-        run: |
-          sed -i '/^ *package="com\.tobiaskuban[^"]*"$/d' AndroidManifest.xml
-          rm -f res/drawable-nodpi/widget_preview_svg.svg
 
       - name: Compiler
         run: gradle assembleDebug --stacktrace
@@ -35,6 +29,6 @@ jobs:
       - name: Publier l'APK
         uses: actions/upload-artifact@v7
         with:
-          name: MonthCalendarWidget-APK
+          name: CalendrierMensuel-APK
           path: build/outputs/apk/debug/*.apk
           if-no-files-found: error
