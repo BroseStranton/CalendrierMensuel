@@ -16,17 +16,15 @@
 <!--
    Edited by Tobias Kuban www.tobiaskuban.com
   -->
-<manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="com.tobiaskuban.android.monthcalendarwidgetfoss"
-    android:versionCode="5"
-    android:versionName="1.2.0">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <uses-sdk android:minSdkVersion="16" android:targetSdkVersion="29" />
     <application
         android:label="@string/app_name"
         android:icon="@drawable/ic_launcher"
         android:allowBackup="true">
-        <receiver android:name=".MonthCalendarWidget">
+        <receiver
+            android:name=".MonthCalendarWidget"
+            android:exported="true">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
