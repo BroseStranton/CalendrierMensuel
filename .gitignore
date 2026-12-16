@@ -1,0 +1,9 @@
+# Gradle
+.gradle/
+build/
+
+# IDE / système
+.idea/
+*.iml
+.DS_Store
+captures/
