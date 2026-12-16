@@ -22,8 +22,4 @@
     <color name="foreground_semi">#4fff</color>
     <color name="foreground_today">#111</color>
     <color name="background_today">#fff</color>
-    
-    <drawable name="pressed_color">#0099CC</drawable> <!--color for pressed state; holo_blue_bright: #00DDFF; holo_blue_light: #33B5E5; holo_blue_dark: #0099CC; -->
-    <drawable name="normal_color">#00FFFFFF</drawable> <!--transperent color for normal state -->
-
 </resources>
