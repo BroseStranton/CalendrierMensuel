@@ -169,9 +169,10 @@ public class MonthCalendarWidget extends AppWidgetProvider {
             for (int day = 0; day < 7; day++) {
                 boolean inMonth = cal.get(Calendar.MONTH) == thisMonth;
                 boolean isToday = inMonth
-                        && cal.get(Calendar.YEAR) == todayYear
-                        && cal.get(Calendar.DAY_OF_YEAR) == today;
+                         && cal.get(Calendar.YEAR) == todayYear
+                         && cal.get(Calendar.DAY_OF_YEAR) == today;
 
+                boolean isFirstOfMonth = cal.get(Calendar.DAY_OF_MONTH) == 1;
                 int cellLayoutResId = R.layout.cell_day;
                 if (isToday) {
                     cellLayoutResId = R.layout.cell_today;
@@ -180,13 +181,13 @@ public class MonthCalendarWidget extends AppWidgetProvider {
                 }
                 RemoteViews cellRv = new RemoteViews(context.getPackageName(), cellLayoutResId);
                 if (isFirstOfMonth && !inMonth) {
-                // 1er du mois dans une case "hors mois" : afficher jour + mois
-                cellRv.setTextViewText(android.R.id.text1,
-                "1 " + DateFormat.format("MMM", cal));
+                    // 1er du mois dans une case "hors mois" : afficher jour + mois
+                    cellRv.setTextViewText(android.R.id.text1,
+                           "1 " + DateFormat.format("MMM", cal));
                 } else {
                 cellRv.setTextViewText(android.R.id.text1,
                 Integer.toString(cal.get(Calendar.DAY_OF_MONTH)));
-          }
+                }
 
                 // Colorer le week-end (la case d'aujourd'hui reste inchangee)
                 int dayOfWeek = cal.get(Calendar.DAY_OF_WEEK);
