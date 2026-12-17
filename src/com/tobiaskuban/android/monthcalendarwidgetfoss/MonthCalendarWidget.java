@@ -123,16 +123,26 @@ public class MonthCalendarWidget extends AppWidgetProvider {
                         <= res.getInteger(R.integer.max_width_short_month_label_dp);
 
         SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(context);
-        RemoteViews rv = new RemoteViews(context.getPackageName(), R.layout.widget);
+		RemoteViews rv = new RemoteViews(context.getPackageName(), R.layout.widget);
 
-        Calendar cal = Calendar.getInstance();
-        int today = cal.get(Calendar.DAY_OF_YEAR);
-        int todayYear = cal.get(Calendar.YEAR);
+		Calendar cal = Calendar.getInstance();
+		int today = cal.get(Calendar.DAY_OF_YEAR);
+		int todayYear = cal.get(Calendar.YEAR);
+		int todayMonth = cal.get(Calendar.MONTH);
 
-        cal.set(Calendar.DAY_OF_MONTH, 1);
-        cal.set(Calendar.MONTH, sp.getInt(PREF_MONTH, cal.get(Calendar.MONTH)));
-        cal.set(Calendar.YEAR, sp.getInt(PREF_YEAR, cal.get(Calendar.YEAR)));
-        int thisMonth = cal.get(Calendar.MONTH);
+		// Si le mois stocke est anterieur au mois reel, revenir au mois courant
+		int storedMonth = sp.getInt(PREF_MONTH, todayMonth);
+		int storedYear = sp.getInt(PREF_YEAR, todayYear);
+		if (storedYear < todayYear || (storedYear == todayYear && storedMonth < todayMonth)) {
+			storedMonth = todayMonth;
+			storedYear = todayYear;
+			sp.edit().putInt(PREF_MONTH, storedMonth).putInt(PREF_YEAR, storedYear).apply();
+		}
+
+		cal.set(Calendar.DAY_OF_MONTH, 1);
+		cal.set(Calendar.MONTH, storedMonth);
+		cal.set(Calendar.YEAR, storedYear);
+		int thisMonth = cal.get(Calendar.MONTH);
 
         rv.setTextViewText(R.id.month_label, DateFormat.format(
                 shortMonthName ? "MMM yy" : "MMMM yyyy", cal));
