@@ -29,7 +29,6 @@ import android.content.res.Resources;
 import android.os.Bundle;
 import android.preference.PreferenceManager;
 import android.text.format.DateFormat;
-import android.view.View;
 import android.widget.RemoteViews;
 
 import java.text.DateFormatSymbols;
@@ -231,7 +230,6 @@ public class MonthCalendarWidget extends AppWidgetProvider {
                                 .setAction(ACTION_RESET_MONTH),
                         pendingFlags));
 
-        rv.setViewVisibility(R.id.month_bar, numWeeks <= 1 ? View.GONE : View.VISIBLE);
         appWidgetManager.updateAppWidget(appWidgetId, rv);
     }
 }
