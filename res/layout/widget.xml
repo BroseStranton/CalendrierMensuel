@@ -22,13 +22,13 @@
     android:orientation="vertical"
     android:background="@drawable/widget_background">
 
-    <!-- 8 -->  <!-- was -12dp, added layout_marginTop -->
     <LinearLayout
         android:id="@+id/month_bar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="-16dp"
-        android:layout_marginTop="-16dp"
+        android:layout_marginBottom="4dp"
+        android:layout_marginTop="8dp"
+        android:paddingTop="4dp"
         android:orientation="horizontal">
 
         <!-- 56 -->
@@ -49,13 +49,13 @@
             android:fontFamily="sans-serif-condensed"
             android:gravity="center"
             android:textColor="@color/foreground_full"
-            android:textSize="20sp"
+            android:textSize="24sp"
             android:maxLines="1"
             android:paddingLeft="0dp"
             android:paddingRight="0dp"
             android:autoSizeTextType="uniform"
             android:autoSizeMinTextSize="10sp"
-            android:autoSizeMaxTextSize="20sp"
+            android:autoSizeMaxTextSize="24sp"
             android:autoSizeStepGranularity="1sp" />
 
         <!-- 56 -->
