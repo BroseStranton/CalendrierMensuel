@@ -44,6 +44,7 @@ public class MonthCalendarWidget extends AppWidgetProvider {
 
     private static final String PREF_MONTH = "month";
     private static final String PREF_YEAR = "year";
+	private static final String PREF_SET_AT = "set_at";
 
     // Couleurs des colonnes du week-end
     private static final int SATURDAY_IN_MONTH = 0xFF2C3640;
@@ -94,6 +95,7 @@ public class MonthCalendarWidget extends AppWidgetProvider {
         sp.edit()
                 .putInt(PREF_MONTH, cal.get(Calendar.MONTH))
                 .putInt(PREF_YEAR, cal.get(Calendar.YEAR))
+                .putLong(PREF_SET_AT, System.currentTimeMillis())
                 .apply();
         redrawWidgets(context);
     }
@@ -124,24 +126,39 @@ public class MonthCalendarWidget extends AppWidgetProvider {
         SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(context);
 		RemoteViews rv = new RemoteViews(context.getPackageName(), R.layout.widget);
 
-		Calendar cal = Calendar.getInstance();
-		int today = cal.get(Calendar.DAY_OF_YEAR);
-		int todayYear = cal.get(Calendar.YEAR);
-		int todayMonth = cal.get(Calendar.MONTH);
+Calendar cal = Calendar.getInstance();
+int today = cal.get(Calendar.DAY_OF_YEAR);
+int todayYear = cal.get(Calendar.YEAR);
+int todayMonth = cal.get(Calendar.MONTH);
 
-		// Si le mois stocke est anterieur au mois reel, revenir au mois courant
-		int storedMonth = sp.getInt(PREF_MONTH, todayMonth);
-		int storedYear = sp.getInt(PREF_YEAR, todayYear);
-		if (storedYear < todayYear || (storedYear == todayYear && storedMonth < todayMonth)) {
-			storedMonth = todayMonth;
-			storedYear = todayYear;
-			sp.edit().putInt(PREF_MONTH, storedMonth).putInt(PREF_YEAR, storedYear).apply();
-		}
+int storedMonth = sp.getInt(PREF_MONTH, todayMonth);
+int storedYear = sp.getInt(PREF_YEAR, todayYear);
+long setAt = sp.getLong(PREF_SET_AT, System.currentTimeMillis());
 
-		cal.set(Calendar.DAY_OF_MONTH, 1);
-		cal.set(Calendar.MONTH, storedMonth);
-		cal.set(Calendar.YEAR, storedYear);
-		int thisMonth = cal.get(Calendar.MONTH);
+// Mois de la derniere ecriture et mois courant, en index absolu (an * 12 + mois)
+Calendar setCal = Calendar.getInstance();
+setCal.setTimeInMillis(setAt);
+int setYM = setCal.get(Calendar.YEAR) * 12 + setCal.get(Calendar.MONTH);
+int nowYM = todayYear * 12 + todayMonth;
+
+// Reinitialiser uniquement si le mois stocke est anterieur au mois reel
+// ET que la derniere ecriture des prefs date d'avant ce mois-ci
+// (changement de mois). Une navigation en arriere faite ce mois-ci
+// (ecriture du mois courant) est preservee.
+if (storedYear * 12 + storedMonth < nowYM && setYM < nowYM) {
+    storedMonth = todayMonth;
+    storedYear = todayYear;
+    sp.edit()
+            .putInt(PREF_MONTH, storedMonth)
+            .putInt(PREF_YEAR, storedYear)
+            .putLong(PREF_SET_AT, System.currentTimeMillis())
+            .apply();
+}
+
+cal.set(Calendar.DAY_OF_MONTH, 1);
+cal.set(Calendar.MONTH, storedMonth);
+cal.set(Calendar.YEAR, storedYear);
+int thisMonth = cal.get(Calendar.MONTH);
 
         rv.setTextViewText(R.id.month_label, DateFormat.format(
                 shortMonthName ? "MMM yy" : "MMMM yyyy", cal));
