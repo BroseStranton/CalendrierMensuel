@@ -30,7 +30,6 @@
         android:layout_marginTop="0dp"
         android:orientation="horizontal">
 
-        <!-- 56 -->
         <ImageButton
             android:id="@+id/prev_month_button"
             style="?android:borderlessButtonStyle"
@@ -57,7 +56,6 @@
             android:autoSizeMaxTextSize="24sp"
             android:autoSizeStepGranularity="1sp" />
 
-        <!-- 56 -->
         <ImageButton
             android:id="@+id/next_month_button"
             style="?android:borderlessButtonStyle"

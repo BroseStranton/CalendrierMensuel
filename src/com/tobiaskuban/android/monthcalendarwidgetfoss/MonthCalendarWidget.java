@@ -27,7 +27,6 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.res.Resources;
 import android.os.Bundle;
-import android.preference.PreferenceManager;
 import android.text.format.DateFormat;
 import android.widget.RemoteViews;
 
@@ -42,9 +41,10 @@ public class MonthCalendarWidget extends AppWidgetProvider {
     private static final String ACTION_RESET_MONTH
             = "com.tobiaskuban.android.monthcalendarwidgetfoss.action.RESET_MONTH";
 
+    private static final String PREFS_NAME = "calendrier_mensuel";
     private static final String PREF_MONTH = "month";
     private static final String PREF_YEAR = "year";
-	private static final String PREF_SET_AT = "set_at";
+    private static final String PREF_SET_AT = "set_at";
 
     // Couleurs des colonnes du week-end
     private static final int SATURDAY_IN_MONTH = 0xFF2C3640;
@@ -72,10 +72,10 @@ public class MonthCalendarWidget extends AppWidgetProvider {
         } else if (ACTION_NEXT_MONTH.equals(action)) {
             changeMonth(context, 1);
         } else if (ACTION_RESET_MONTH.equals(action)) {
-            PreferenceManager.getDefaultSharedPreferences(context)
-                    .edit()
+            prefs(context).edit()
                     .remove(PREF_MONTH)
                     .remove(PREF_YEAR)
+                    .remove(PREF_SET_AT)
                     .apply();
             redrawWidgets(context);
         } else if (Intent.ACTION_DATE_CHANGED.equals(action)
@@ -87,12 +87,24 @@ public class MonthCalendarWidget extends AppWidgetProvider {
         }
     }
 
+    private static SharedPreferences prefs(Context context) {
+        return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+    }
+
+    /** Cree le PendingIntent qui envoie {@code action} a ce widget. */
+    private static PendingIntent actionIntent(Context context, String action) {
+        int flags = PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE;
+        return PendingIntent.getBroadcast(context, 0,
+                new Intent(context, MonthCalendarWidget.class).setAction(action),
+                flags);
+    }
+
     /**
      * Recule (delta negatif) ou avance (delta positif) le mois affiche
      * de {@code delta} mois, puis redessine tous les widgets.
      */
     private void changeMonth(Context context, int delta) {
-        SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(context);
+        SharedPreferences sp = prefs(context);
         Calendar cal = Calendar.getInstance();
         cal.set(Calendar.DAY_OF_MONTH, 1);
         cal.set(Calendar.MONTH, sp.getInt(PREF_MONTH, cal.get(Calendar.MONTH)));
@@ -129,42 +141,42 @@ public class MonthCalendarWidget extends AppWidgetProvider {
                 && widgetOptions.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH)
                         <= res.getInteger(R.integer.max_width_short_month_label_dp);
 
-        SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(context);
-		RemoteViews rv = new RemoteViews(context.getPackageName(), R.layout.widget);
+        SharedPreferences sp = prefs(context);
+        RemoteViews rv = new RemoteViews(context.getPackageName(), R.layout.widget);
 
-Calendar cal = Calendar.getInstance();
-int today = cal.get(Calendar.DAY_OF_YEAR);
-int todayYear = cal.get(Calendar.YEAR);
-int todayMonth = cal.get(Calendar.MONTH);
+        Calendar cal = Calendar.getInstance();
+        int today = cal.get(Calendar.DAY_OF_YEAR);
+        int todayYear = cal.get(Calendar.YEAR);
+        int todayMonth = cal.get(Calendar.MONTH);
 
-int storedMonth = sp.getInt(PREF_MONTH, todayMonth);
-int storedYear = sp.getInt(PREF_YEAR, todayYear);
-long setAt = sp.getLong(PREF_SET_AT, System.currentTimeMillis());
+        int storedMonth = sp.getInt(PREF_MONTH, todayMonth);
+        int storedYear = sp.getInt(PREF_YEAR, todayYear);
+        long setAt = sp.getLong(PREF_SET_AT, System.currentTimeMillis());
 
-// Mois de la derniere ecriture et mois courant, en index absolu (an * 12 + mois)
-Calendar setCal = Calendar.getInstance();
-setCal.setTimeInMillis(setAt);
-int setYM = setCal.get(Calendar.YEAR) * 12 + setCal.get(Calendar.MONTH);
-int nowYM = todayYear * 12 + todayMonth;
+        // Mois de la derniere ecriture et mois courant, en index absolu (an * 12 + mois)
+        Calendar setCal = Calendar.getInstance();
+        setCal.setTimeInMillis(setAt);
+        int setYM = setCal.get(Calendar.YEAR) * 12 + setCal.get(Calendar.MONTH);
+        int nowYM = todayYear * 12 + todayMonth;
 
-// Reinitialiser uniquement si le mois stocke est anterieur au mois reel
-// ET que la derniere ecriture des prefs date d'avant ce mois-ci
-// (changement de mois). Une navigation en arriere faite ce mois-ci
-// (ecriture du mois courant) est preservee.
-if (storedYear * 12 + storedMonth < nowYM && setYM < nowYM) {
-    storedMonth = todayMonth;
-    storedYear = todayYear;
-    sp.edit()
-            .putInt(PREF_MONTH, storedMonth)
-            .putInt(PREF_YEAR, storedYear)
-            .putLong(PREF_SET_AT, System.currentTimeMillis())
-            .apply();
-}
+        // Reinitialiser uniquement si le mois stocke est anterieur au mois reel
+        // ET que la derniere ecriture des prefs date d'avant ce mois-ci
+        // (changement de mois). Une navigation en arriere faite ce mois-ci
+        // (ecriture du mois courant) est preservee.
+        if (storedYear * 12 + storedMonth < nowYM && setYM < nowYM) {
+            storedMonth = todayMonth;
+            storedYear = todayYear;
+            sp.edit()
+                    .putInt(PREF_MONTH, storedMonth)
+                    .putInt(PREF_YEAR, storedYear)
+                    .putLong(PREF_SET_AT, System.currentTimeMillis())
+                    .apply();
+        }
 
-cal.set(Calendar.DAY_OF_MONTH, 1);
-cal.set(Calendar.MONTH, storedMonth);
-cal.set(Calendar.YEAR, storedYear);
-int thisMonth = cal.get(Calendar.MONTH);
+        cal.set(Calendar.DAY_OF_MONTH, 1);
+        cal.set(Calendar.MONTH, storedMonth);
+        cal.set(Calendar.YEAR, storedYear);
+        int thisMonth = cal.get(Calendar.MONTH);
 
         rv.setTextViewText(R.id.month_label, DateFormat.format(
                 shortMonthName ? "MMM yy" : "MMMM yyyy", cal));
@@ -201,8 +213,8 @@ int thisMonth = cal.get(Calendar.MONTH);
             for (int day = 0; day < 7; day++) {
                 boolean inMonth = cal.get(Calendar.MONTH) == thisMonth;
                 boolean isToday = inMonth
-                         && cal.get(Calendar.YEAR) == todayYear
-                         && cal.get(Calendar.DAY_OF_YEAR) == today;
+                        && cal.get(Calendar.YEAR) == todayYear
+                        && cal.get(Calendar.DAY_OF_YEAR) == today;
 
                 boolean isFirstOfMonth = cal.get(Calendar.DAY_OF_MONTH) == 1;
                 int cellLayoutResId = R.layout.cell_day;
@@ -215,10 +227,10 @@ int thisMonth = cal.get(Calendar.MONTH);
                 if (isFirstOfMonth && !inMonth) {
                     // 1er du mois dans une case "hors mois" : afficher jour + mois
                     cellRv.setTextViewText(android.R.id.text1,
-                           "1 " + DateFormat.format("MMM", cal));
+                            "1 " + DateFormat.format("MMM", cal));
                 } else {
-                cellRv.setTextViewText(android.R.id.text1,
-                Integer.toString(cal.get(Calendar.DAY_OF_MONTH)));
+                    cellRv.setTextViewText(android.R.id.text1,
+                            Integer.toString(cal.get(Calendar.DAY_OF_MONTH)));
                 }
 
                 // Colorer le week-end (la case d'aujourd'hui reste inchangee)
@@ -236,22 +248,12 @@ int thisMonth = cal.get(Calendar.MONTH);
             rv.addView(R.id.calendar, rowRv);
         }
 
-        int pendingFlags = PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE;
         rv.setOnClickPendingIntent(R.id.prev_month_button,
-                PendingIntent.getBroadcast(context, 0,
-                        new Intent(context, MonthCalendarWidget.class)
-                                .setAction(ACTION_PREVIOUS_MONTH),
-                        pendingFlags));
+                actionIntent(context, ACTION_PREVIOUS_MONTH));
         rv.setOnClickPendingIntent(R.id.next_month_button,
-                PendingIntent.getBroadcast(context, 0,
-                        new Intent(context, MonthCalendarWidget.class)
-                                .setAction(ACTION_NEXT_MONTH),
-                        pendingFlags));
+                actionIntent(context, ACTION_NEXT_MONTH));
         rv.setOnClickPendingIntent(R.id.month_label,
-                PendingIntent.getBroadcast(context, 0,
-                        new Intent(context, MonthCalendarWidget.class)
-                                .setAction(ACTION_RESET_MONTH),
-                        pendingFlags));
+                actionIntent(context, ACTION_RESET_MONTH));
 
         appWidgetManager.updateAppWidget(appWidgetId, rv);
     }

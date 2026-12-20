@@ -7,3 +7,7 @@ build/
 *.iml
 .DS_Store
 captures/
+
+# Fichiers locaux / APK
+local.properties
+*.apk
