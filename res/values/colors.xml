@@ -22,4 +22,12 @@
     <color name="foreground_semi">#4fff</color>
     <color name="foreground_today">#111</color>
     <color name="background_today">#fff</color>
+
+    <!-- Page de parametres -->
+    <color name="settings_background">#FF151515</color>
+    <color name="settings_accent">#FF3EC1AC</color>
+    <color name="settings_accent_dark">#FF1B7F70</color>
+    <color name="settings_divider">#FF3A3A3A</color>
+    <color name="settings_button">#FF555555</color>
+    <color name="settings_button_pressed">#FF3A3A3A</color>
 </resources>
