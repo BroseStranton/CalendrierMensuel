@@ -78,6 +78,12 @@ public class MonthCalendarWidget extends AppWidgetProvider {
                     .remove(PREF_YEAR)
                     .apply();
             redrawWidgets(context);
+        } else if (Intent.ACTION_DATE_CHANGED.equals(action)
+                || Intent.ACTION_TIME_CHANGED.equals(action)
+                || Intent.ACTION_TIMEZONE_CHANGED.equals(action)) {
+            // Changement de jour, d'heure ou de fuseau : on redessine
+            // pour que la case "aujourd'hui" soit toujours correcte.
+            redrawWidgets(context);
         }
     }
 
