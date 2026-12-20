@@ -14,6 +14,10 @@ Fonctionnalités
 - Boutons « mois précédent » / « mois suivant » ; un appui sur le nom du mois
   revient au mois courant.
 - Retour automatique au mois courant au changement de mois.
+- Icône de l'application (liste des applications) et icône « engrenage » dans
+  le widget : ouvrent les paramètres (arrière-plan
+  activable/désactivable avec transparence de 0 à 90 % par pas de 5 %,
+  coloration des weekends activable/désactivable).
 - Aucune permission, aucun accès réseau : le widget respecte votre vie privée.
 
 Compilation

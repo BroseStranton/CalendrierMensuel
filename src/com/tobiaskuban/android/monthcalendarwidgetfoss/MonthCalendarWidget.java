@@ -26,6 +26,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.res.Resources;
+import android.graphics.Color;
 import android.os.Bundle;
 import android.text.format.DateFormat;
 import android.util.TypedValue;
@@ -46,6 +47,13 @@ public class MonthCalendarWidget extends AppWidgetProvider {
     private static final String PREF_MONTH = "month";
     private static final String PREF_YEAR = "year";
     private static final String PREF_SET_AT = "set_at";
+
+    // Parametres (voir SettingsActivity)
+    static final String PREF_BG_ENABLED = "bg_enabled";            // defaut : oui
+    static final String PREF_BG_TRANSPARENCY = "bg_transparency";  // defaut : 60 (%)
+    static final String PREF_WEEKEND_COLORS = "weekend_colors";    // defaut : oui
+    static final int DEFAULT_TRANSPARENCY = 60;
+    static final int MAX_TRANSPARENCY = 90;
 
     // Couleurs des colonnes du week-end
     private static final int SATURDAY_IN_MONTH = 0xFF2C3640;
@@ -95,7 +103,7 @@ public class MonthCalendarWidget extends AppWidgetProvider {
         }
     }
 
-    private static SharedPreferences prefs(Context context) {
+    static SharedPreferences prefs(Context context) {
         return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
     }
 
@@ -127,6 +135,11 @@ public class MonthCalendarWidget extends AppWidgetProvider {
     }
 
     private void redrawWidgets(Context context) {
+        refreshAll(context);
+    }
+
+    /** Redessine tous les widgets (appele aussi par la page de parametres). */
+    static void refreshAll(Context context) {
         int[] appWidgetIds = AppWidgetManager.getInstance(context).getAppWidgetIds(
                 new ComponentName(context, MonthCalendarWidget.class));
         for (int appWidgetId : appWidgetIds) {
@@ -166,7 +179,14 @@ public class MonthCalendarWidget extends AppWidgetProvider {
         drawWidget(context, appWidgetId);
     }
 
-    private void drawWidget(Context context, int appWidgetId) {
+    /** Transparence enregistree (0 a 90 %, par pas de 5 %). */
+    static int readTransparency(SharedPreferences sp) {
+        int t = sp.getInt(PREF_BG_TRANSPARENCY, DEFAULT_TRANSPARENCY);
+        t = Math.max(0, Math.min(MAX_TRANSPARENCY, t));
+        return t - t % 5;
+    }
+
+    private static void drawWidget(Context context, int appWidgetId) {
         AppWidgetManager appWidgetManager = AppWidgetManager.getInstance(context);
         Resources res = context.getResources();
         Bundle widgetOptions = appWidgetManager.getAppWidgetOptions(appWidgetId);
@@ -176,6 +196,16 @@ public class MonthCalendarWidget extends AppWidgetProvider {
 
         SharedPreferences sp = prefs(context);
         RemoteViews rv = new RemoteViews(context.getPackageName(), R.layout.widget);
+
+        // Arriere-plan noir : desactive = totalement transparent, sinon
+        // l'opacite vaut (100 - transparence) %.
+        int backgroundColor = Color.TRANSPARENT;
+        if (sp.getBoolean(PREF_BG_ENABLED, true)) {
+            int alpha = Math.round(255 * (100 - readTransparency(sp)) / 100f);
+            backgroundColor = Color.argb(alpha, 0, 0, 0);
+        }
+        rv.setInt(R.id.widget_root, "setBackgroundColor", backgroundColor);
+        boolean weekendColors = sp.getBoolean(PREF_WEEKEND_COLORS, true);
 
         Calendar cal = Calendar.getInstance();
         int today = cal.get(Calendar.DAY_OF_YEAR);
@@ -236,7 +266,9 @@ public class MonthCalendarWidget extends AppWidgetProvider {
         for (int day : week) {
             RemoteViews dayRv = new RemoteViews(context.getPackageName(), R.layout.cell_header);
             dayRv.setTextViewText(android.R.id.text1, weekdayLabels[day]);
-            if (day == Calendar.SATURDAY) {
+            if (!weekendColors) {
+                // pas de coloration
+            } else if (day == Calendar.SATURDAY) {
                 dayRv.setInt(android.R.id.text1, "setBackgroundColor", SATURDAY_IN_MONTH);
             } else if (day == Calendar.SUNDAY) {
                 dayRv.setInt(android.R.id.text1, "setBackgroundColor", SUNDAY_IN_MONTH);
@@ -267,7 +299,9 @@ public class MonthCalendarWidget extends AppWidgetProvider {
 
                 // Colorer le week-end (la case d'aujourd'hui reste inchangee)
                 int dayOfWeek = cal.get(Calendar.DAY_OF_WEEK);
-                if (!isToday && dayOfWeek == Calendar.SATURDAY) {
+                if (!weekendColors) {
+                    // coloration des weekends desactivee
+                } else if (!isToday && dayOfWeek == Calendar.SATURDAY) {
                     cellRv.setInt(android.R.id.text1, "setBackgroundColor",
                             inMonth ? SATURDAY_IN_MONTH : SATURDAY_OTHER_MONTH);
                 } else if (!isToday && dayOfWeek == Calendar.SUNDAY) {
@@ -290,6 +324,9 @@ public class MonthCalendarWidget extends AppWidgetProvider {
                 actionIntent(context, ACTION_NEXT_MONTH));
         rv.setOnClickPendingIntent(R.id.month_label,
                 actionIntent(context, ACTION_RESET_MONTH));
+        rv.setOnClickPendingIntent(R.id.settings_button, PendingIntent.getActivity(context, 1,
+                new Intent(context, SettingsActivity.class),
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
 
         appWidgetManager.updateAppWidget(appWidgetId, rv);
     }
