@@ -19,8 +19,8 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:background="@drawable/widget_background">
+    android:id="@+id/widget_root"
+    android:orientation="vertical">
 
     <LinearLayout
         android:id="@+id/month_bar"
@@ -63,6 +63,14 @@
             android:layout_height="match_parent"
             android:contentDescription="@string/next_month"
             android:src="@drawable/ic_action_expand" />
+
+        <ImageButton
+            android:id="@+id/settings_button"
+            style="?android:borderlessButtonStyle"
+            android:layout_width="40dp"
+            android:layout_height="match_parent"
+            android:contentDescription="@string/settings"
+            android:src="@drawable/ic_settings" />
     </LinearLayout>
 
     <LinearLayout
