@@ -43,4 +43,31 @@
         <item name="android:textSize">18sp</item>
         <item name="android:layout_marginTop">-2.5dp</item>
     </style>
+
+    <!-- Theme sombre de la page de parametres -->
+    <style name="SettingsTheme" parent="@android:style/Theme.DeviceDefault">
+        <item name="android:windowBackground">@color/settings_background</item>
+    </style>
+
+    <style name="SettingsHeading">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textAllCaps">true</item>
+        <item name="android:textColor">@color/settings_accent</item>
+        <item name="android:textSize">24sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="SettingsButton">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_margin">6dp</item>
+        <item name="android:background">@drawable/settings_button</item>
+        <item name="android:minHeight">52dp</item>
+        <item name="android:textAllCaps">true</item>
+        <item name="android:textColor">#FFFFFFFF</item>
+        <item name="android:textSize">18sp</item>
+    </style>
 </resources>

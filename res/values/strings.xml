@@ -19,5 +19,7 @@
     <string name="settings">Paramètres</string>
     <string name="background">Arrière-plan</string>
     <string name="transparency">Transparence</string>
+    <string name="reset">Réinitialiser</string>
+    <string name="close">Fermer</string>
     <string name="weekend_coloring">Coloration des weekends</string>
 </resources>

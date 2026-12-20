@@ -4,9 +4,9 @@ import android.app.Activity;
 import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.view.View;
+import android.widget.CheckBox;
 import android.widget.CompoundButton;
 import android.widget.SeekBar;
-import android.widget.Switch;
 import android.widget.TextView;
 
 /**
@@ -17,22 +17,22 @@ import android.widget.TextView;
 public class SettingsActivity extends Activity {
     private static final int STEP = 5;
 
-    private Switch switchBackground;
+    private CheckBox checkBackground;
     private View transparencyRow;
     private SeekBar seekTransparency;
     private TextView transparencyValue;
-    private Switch switchWeekend;
+    private CheckBox checkWeekend;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_settings);
 
-        switchBackground = (Switch) findViewById(R.id.switch_background);
+        checkBackground = (CheckBox) findViewById(R.id.check_background);
         transparencyRow = findViewById(R.id.transparency_row);
         seekTransparency = (SeekBar) findViewById(R.id.seek_transparency);
         transparencyValue = (TextView) findViewById(R.id.transparency_value);
-        switchWeekend = (Switch) findViewById(R.id.switch_weekend);
+        checkWeekend = (CheckBox) findViewById(R.id.check_weekend);
 
         // Le slider va de 0 a 90 % par pas de 5 % : 19 positions (0 a 18)
         seekTransparency.setMax(MonthCalendarWidget.MAX_TRANSPARENCY / STEP);
@@ -42,13 +42,13 @@ public class SettingsActivity extends Activity {
         boolean backgroundOn = sp.getBoolean(MonthCalendarWidget.PREF_BG_ENABLED, true);
         int transparency = MonthCalendarWidget.readTransparency(sp);
 
-        switchBackground.setChecked(backgroundOn);
+        checkBackground.setChecked(backgroundOn);
         seekTransparency.setProgress(transparency / STEP);
         transparencyValue.setText(transparency + " %");
-        switchWeekend.setChecked(sp.getBoolean(MonthCalendarWidget.PREF_WEEKEND_COLORS, true));
+        checkWeekend.setChecked(sp.getBoolean(MonthCalendarWidget.PREF_WEEKEND_COLORS, true));
         updateSliderEnabled(backgroundOn);
 
-        switchBackground.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+        checkBackground.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
             @Override
             public void onCheckedChanged(CompoundButton button, boolean checked) {
                 sp.edit().putBoolean(MonthCalendarWidget.PREF_BG_ENABLED, checked).apply();
@@ -57,10 +57,28 @@ public class SettingsActivity extends Activity {
             }
         });
 
-        switchWeekend.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+        checkWeekend.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
             @Override
             public void onCheckedChanged(CompoundButton button, boolean checked) {
                 sp.edit().putBoolean(MonthCalendarWidget.PREF_WEEKEND_COLORS, checked).apply();
+                MonthCalendarWidget.refreshAll(SettingsActivity.this);
+            }
+        });
+
+        findViewById(R.id.button_close).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                finish();
+            }
+        });
+
+        // Reinitialiser : valeurs par defaut (les ecouteurs enregistrent et redessinent)
+        findViewById(R.id.button_reset).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                checkBackground.setChecked(true);
+                checkWeekend.setChecked(true);
+                seekTransparency.setProgress(MonthCalendarWidget.DEFAULT_TRANSPARENCY / STEP);
                 MonthCalendarWidget.refreshAll(SettingsActivity.this);
             }
         });
