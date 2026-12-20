@@ -26,8 +26,8 @@
         android:id="@+id/month_bar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="4dp"
-        android:layout_marginTop="0dp"
+        android:layout_marginBottom="-16dp"
+        android:layout_marginTop="-16dp"
         android:orientation="horizontal">
 
         <ImageButton
@@ -47,13 +47,13 @@
             android:fontFamily="sans-serif-condensed"
             android:gravity="center"
             android:textColor="@color/foreground_full"
-            android:textSize="24sp"
+            android:textSize="20sp"
             android:maxLines="1"
             android:paddingLeft="0dp"
             android:paddingRight="0dp"
             android:autoSizeTextType="uniform"
             android:autoSizeMinTextSize="10sp"
-            android:autoSizeMaxTextSize="24sp"
+            android:autoSizeMaxTextSize="20sp"
             android:autoSizeStepGranularity="1sp" />
 
         <ImageButton

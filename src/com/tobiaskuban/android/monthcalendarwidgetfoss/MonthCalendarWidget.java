@@ -28,6 +28,7 @@ import android.content.SharedPreferences;
 import android.content.res.Resources;
 import android.os.Bundle;
 import android.text.format.DateFormat;
+import android.util.TypedValue;
 import android.widget.RemoteViews;
 
 import java.text.DateFormatSymbols;
@@ -51,6 +52,13 @@ public class MonthCalendarWidget extends AppWidgetProvider {
     private static final int SATURDAY_OTHER_MONTH = 0xFF091523;
     private static final int SUNDAY_IN_MONTH = 0xFF432726;
     private static final int SUNDAY_OTHER_MONTH = 0xFF240807;
+
+    // Taille normale du chiffre d'un jour (sp, voir styles.xml)
+    private static final float DAY_TEXT_SIZE_SP = 18f;
+    // Hauteur (dp) occupee par la barre du mois et la ligne des jours de la semaine
+    private static final float HEADER_HEIGHT_DP = 16f + 32f;
+    // Hauteur (dp) supposee du widget si Android ne la communique pas
+    private static final float DEFAULT_WIDGET_HEIGHT_DP = 140f;
 
     @Override
     public void onUpdate(Context context, AppWidgetManager appWidgetManager, int[] appWidgetIds) {
@@ -126,6 +134,31 @@ public class MonthCalendarWidget extends AppWidgetProvider {
         }
     }
 
+    /**
+     * Retourne la taille (en dp) a appliquer aux chiffres des jours pour qu'ils
+     * ne se chevauchent pas, ou -1 si la taille normale (styles.xml) convient.
+     */
+    private static float computeDayTextSizeDp(Resources res, Bundle options, int numWeeks) {
+        // En portrait, la hauteur du widget est OPTION_APPWIDGET_MAX_HEIGHT
+        float heightDp = 0;
+        if (options != null) {
+            heightDp = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT);
+            if (heightDp <= 0) {
+                heightDp = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT);
+            }
+        }
+        if (heightDp <= 0) {
+            heightDp = DEFAULT_WIDGET_HEIGHT_DP;
+        }
+
+        float rowDp = (heightDp - HEADER_HEIGHT_DP) / numWeeks;
+        // Un chiffre mesure environ 0,72 fois sa taille : 1,1 x la hauteur de
+        // ligne laisse un espace d'environ 20 % entre deux lignes.
+        float maxSizeDp = Math.max(9f, rowDp * 1.1f);
+        float normalSizeDp = DAY_TEXT_SIZE_SP * res.getConfiguration().fontScale;
+        return maxSizeDp < normalSizeDp ? maxSizeDp : -1;
+    }
+
     @Override
     public void onAppWidgetOptionsChanged(Context context, AppWidgetManager appWidgetManager,
             int appWidgetId, Bundle newOptions) {
@@ -190,6 +223,10 @@ public class MonthCalendarWidget extends AppWidgetProvider {
 
         rv.removeAllViews(R.id.calendar);
 
+        // Reduire la taille des chiffres si les lignes sont trop serrees
+        // (6 semaines dans un widget peu haut) pour eviter le chevauchement.
+        float dayTextSizeDp = computeDayTextSizeDp(res, widgetOptions, numWeeks);
+
         // Ligne d'en-tete : lundi a dimanche
         RemoteViews headerRowRv = new RemoteViews(context.getPackageName(),
                 R.layout.row_header);
@@ -241,6 +278,10 @@ public class MonthCalendarWidget extends AppWidgetProvider {
                 } else if (!isToday && dayOfWeek == Calendar.SUNDAY) {
                     cellRv.setInt(android.R.id.text1, "setBackgroundColor",
                             inMonth ? SUNDAY_IN_MONTH : SUNDAY_OTHER_MONTH);
+                }
+                if (dayTextSizeDp > 0) {
+                    cellRv.setTextViewTextSize(android.R.id.text1,
+                            TypedValue.COMPLEX_UNIT_DIP, dayTextSizeDp);
                 }
                 rowRv.addView(R.id.row_container, cellRv);
                 cal.add(Calendar.DAY_OF_MONTH, 1);
