@@ -13,14 +13,13 @@
   See the License for the specific language governing permissions and
   limitations under the License.
   -->
-<!--    edited by Tobias Kuban     -->
 
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
-android:initialLayout="@layout/loading"
-android:minHeight="80dp"
-android:minResizeHeight="80dp"
-android:minResizeWidth="80dp"
-android:minWidth="180dp"
-android:previewImage="@drawable/widget_preview"
-android:resizeMode="vertical|horizontal"
-android:updatePeriodMillis="1800000" />
+	android:initialLayout="@layout/loading"
+	android:minHeight="80dp"
+	android:minResizeHeight="80dp"
+	android:minResizeWidth="80dp"
+	android:minWidth="180dp"
+	android:previewImage="@drawable/widget_preview"
+	android:resizeMode="vertical|horizontal"
+	android:updatePeriodMillis="1800000" />

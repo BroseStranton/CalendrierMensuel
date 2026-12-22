@@ -14,8 +14,6 @@
  * limitations under the License.
  */
 
-/*    Edited by Tobias Kuban     */
-
 package com.tobiaskuban.android.monthcalendarwidgetfoss;
 
 import android.app.PendingIntent;
