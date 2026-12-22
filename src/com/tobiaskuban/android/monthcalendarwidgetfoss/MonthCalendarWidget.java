@@ -246,6 +246,12 @@ public class MonthCalendarWidget extends AppWidgetProvider {
         // N'afficher que les semaines contenant au moins un jour du mois
         int numWeeks = ((monthStartDayOfWeek + 5) % 7
                 + cal.getActualMaximum(Calendar.DAY_OF_MONTH) + 6) / 7;
+        // Position du dernier jour du mois dans sa semaine (0 = lundi, 6 = dimanche)
+        int lastDayPosition = ((monthStartDayOfWeek + 5) % 7
+                + cal.getActualMaximum(Calendar.DAY_OF_MONTH) - 1) % 7;
+        // Vrai si le mois se termine du lundi au vendredi : le week-end
+        // de la derniere ligne ne contient alors aucune date
+        boolean lastWeekendEmpty = lastDayPosition < 5;
         // Se replacer sur le lundi qui precede (ou est) le premier jour du mois
         cal.add(Calendar.DAY_OF_MONTH, -((monthStartDayOfWeek + 5) % 7));
 
@@ -291,14 +297,16 @@ public class MonthCalendarWidget extends AppWidgetProvider {
                 }
                 RemoteViews cellRv = new RemoteViews(context.getPackageName(), cellLayoutResId);
                 // Les jours du mois precedent / suivant ne sont pas affiches :
-                // la case reste vide (seule la couleur du week-end est conservee).
+                // la case reste vide (la couleur du week-end est conservee, sauf
+                // si le week-end de la derniere ligne n'a aucune date).
                 cellRv.setTextViewText(android.R.id.text1,
                         inMonth ? Integer.toString(cal.get(Calendar.DAY_OF_MONTH)) : "");
 
                 // Colorer le week-end (la case d'aujourd'hui reste inchangee)
                 int dayOfWeek = cal.get(Calendar.DAY_OF_WEEK);
-                if (!weekendColors) {
-                    // coloration des weekends desactivee
+                boolean emptyLastWeekend = lastWeekendEmpty && weekIndex == numWeeks - 1;
+                if (!weekendColors || emptyLastWeekend) {
+                    // coloration desactivee, ou dernier week-end sans date
                 } else if (!isToday && dayOfWeek == Calendar.SATURDAY) {
                     cellRv.setInt(android.R.id.text1, "setBackgroundColor",
                             inMonth ? SATURDAY_IN_MONTH : SATURDAY_OTHER_MONTH);
