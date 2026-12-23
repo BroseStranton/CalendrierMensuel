@@ -50,14 +50,22 @@ public class MonthCalendarWidget extends AppWidgetProvider {
     static final String PREF_BG_ENABLED = "bg_enabled";            // defaut : oui
     static final String PREF_BG_TRANSPARENCY = "bg_transparency";  // defaut : 60 (%)
     static final String PREF_WEEKEND_COLORS = "weekend_colors";    // defaut : oui
+    static final String PREF_WEEKEND_MODEL = "weekend_model";      // defaut : 1
+    // Modeles de coloration des weekends
+    static final int MODEL_DARK = 1;    // fonds sombres
+    static final int MODEL_BRIGHT = 2;  // fonds vifs
+    static final int MODEL_TEXT = 3;    // texte colore, sans fond
     static final int DEFAULT_TRANSPARENCY = 60;
     static final int MAX_TRANSPARENCY = 90;
 
-    // Couleurs des colonnes du week-end
-    private static final int SATURDAY_IN_MONTH = 0xFF2C3640;
+    // Couleurs des colonnes du week-end : modele 1
+    static final int SATURDAY_IN_MONTH = 0xFF2C3640;
     private static final int SATURDAY_OTHER_MONTH = 0xFF091523;
-    private static final int SUNDAY_IN_MONTH = 0xFF432726;
+    static final int SUNDAY_IN_MONTH = 0xFF432726;
     private static final int SUNDAY_OTHER_MONTH = 0xFF240807;
+    // Couleurs des modeles 2 (fond) et 3 (texte)
+    static final int SATURDAY_BRIGHT = 0xFF427AFF;
+    static final int SUNDAY_BRIGHT = 0xFFFF3033;
 
     // Taille normale du chiffre d'un jour (sp, voir styles.xml)
     private static final float DAY_TEXT_SIZE_SP = 18f;
@@ -204,6 +212,7 @@ public class MonthCalendarWidget extends AppWidgetProvider {
         }
         rv.setInt(R.id.widget_root, "setBackgroundColor", backgroundColor);
         boolean weekendColors = sp.getBoolean(PREF_WEEKEND_COLORS, true);
+        int weekendModel = sp.getInt(PREF_WEEKEND_MODEL, MODEL_DARK);
 
         Calendar cal = Calendar.getInstance();
         int today = cal.get(Calendar.DAY_OF_YEAR);
@@ -264,12 +273,16 @@ public class MonthCalendarWidget extends AppWidgetProvider {
         for (int day : week) {
             RemoteViews dayRv = new RemoteViews(context.getPackageName(), R.layout.cell_header);
             dayRv.setTextViewText(android.R.id.text1, weekdayLabels[day]);
-            if (!weekendColors) {
-                // pas de coloration
-            } else if (day == Calendar.SATURDAY) {
-                dayRv.setInt(android.R.id.text1, "setBackgroundColor", SATURDAY_IN_MONTH);
-            } else if (day == Calendar.SUNDAY) {
-                dayRv.setInt(android.R.id.text1, "setBackgroundColor", SUNDAY_IN_MONTH);
+            if (weekendColors && (day == Calendar.SATURDAY || day == Calendar.SUNDAY)) {
+                boolean saturday = day == Calendar.SATURDAY;
+                int brightColor = saturday ? SATURDAY_BRIGHT : SUNDAY_BRIGHT;
+                if (weekendModel == MODEL_TEXT) {
+                    dayRv.setTextColor(android.R.id.text1, brightColor);
+                } else {
+                    int darkColor = saturday ? SATURDAY_IN_MONTH : SUNDAY_IN_MONTH;
+                    dayRv.setInt(android.R.id.text1, "setBackgroundColor",
+                            weekendModel == MODEL_BRIGHT ? brightColor : darkColor);
+                }
             }
             headerRowRv.addView(R.id.row_container, dayRv);
         }
@@ -291,22 +304,34 @@ public class MonthCalendarWidget extends AppWidgetProvider {
                 }
                 RemoteViews cellRv = new RemoteViews(context.getPackageName(), cellLayoutResId);
                 // Les jours du mois precedent / suivant ne sont pas affiches :
-                // la case reste vide (la couleur du week-end est conservee, sauf
-                // pour les cases vides de la derniere ligne).
+                // la case reste vide.
                 cellRv.setTextViewText(android.R.id.text1,
                         inMonth ? Integer.toString(cal.get(Calendar.DAY_OF_MONTH)) : "");
 
-                // Colorer le week-end (la case d'aujourd'hui reste inchangee)
+                // Colorer le week-end. La case d'aujourd'hui reste inchangee, ainsi
+                // que les cases vides de la derniere ligne.
                 int dayOfWeek = cal.get(Calendar.DAY_OF_WEEK);
+                boolean saturday = dayOfWeek == Calendar.SATURDAY;
+                boolean weekend = saturday || dayOfWeek == Calendar.SUNDAY;
                 boolean emptyLastRowCell = !inMonth && weekIndex == numWeeks - 1;
-                if (!weekendColors || emptyLastRowCell) {
-                    // coloration desactivee, ou case vide de la derniere ligne
-                } else if (!isToday && dayOfWeek == Calendar.SATURDAY) {
-                    cellRv.setInt(android.R.id.text1, "setBackgroundColor",
-                            inMonth ? SATURDAY_IN_MONTH : SATURDAY_OTHER_MONTH);
-                } else if (!isToday && dayOfWeek == Calendar.SUNDAY) {
-                    cellRv.setInt(android.R.id.text1, "setBackgroundColor",
-                            inMonth ? SUNDAY_IN_MONTH : SUNDAY_OTHER_MONTH);
+                if (weekendColors && weekend && !isToday && !emptyLastRowCell) {
+                    int brightColor = saturday ? SATURDAY_BRIGHT : SUNDAY_BRIGHT;
+                    if (weekendModel == MODEL_TEXT) {
+                        cellRv.setTextColor(android.R.id.text1, brightColor);
+                    } else if (weekendModel == MODEL_BRIGHT) {
+                        // Les cases vides restent sans fond
+                        if (inMonth) {
+                            cellRv.setInt(android.R.id.text1, "setBackgroundColor", brightColor);
+                        }
+                    } else {
+                        int darkColor;
+                        if (inMonth) {
+                            darkColor = saturday ? SATURDAY_IN_MONTH : SUNDAY_IN_MONTH;
+                        } else {
+                            darkColor = saturday ? SATURDAY_OTHER_MONTH : SUNDAY_OTHER_MONTH;
+                        }
+                        cellRv.setInt(android.R.id.text1, "setBackgroundColor", darkColor);
+                    }
                 }
                 if (dayTextSizeDp > 0) {
                     cellRv.setTextViewTextSize(android.R.id.text1,

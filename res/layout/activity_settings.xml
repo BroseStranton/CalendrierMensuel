@@ -99,6 +99,94 @@
                 android:layout_height="wrap_content" />
         </LinearLayout>
 
+        <!-- Choix du modele de coloration (un seul a la fois) -->
+        <LinearLayout
+            android:id="@+id/weekend_models"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:orientation="vertical">
+
+            <!-- Modele 1 -->
+            <LinearLayout
+                android:id="@+id/row_model_1"
+                style="@style/SettingsModelRow">
+
+                <RadioButton
+                    android:id="@+id/radio_model_1"
+                    style="@style/SettingsModelRadio"
+                    android:text="@string/model_1" />
+
+                <View
+                    android:id="@+id/dot_saturday_1"
+                    android:layout_width="28dp"
+                    android:layout_height="28dp"
+                    android:background="@drawable/settings_dot" />
+
+                <View
+                    android:id="@+id/dot_sunday_1"
+                    android:layout_width="28dp"
+                    android:layout_height="28dp"
+                    android:layout_marginStart="12dp"
+                    android:layout_marginLeft="12dp"
+                    android:background="@drawable/settings_dot" />
+            </LinearLayout>
+
+            <!-- Modele 2 -->
+            <LinearLayout
+                android:id="@+id/row_model_2"
+                style="@style/SettingsModelRow">
+
+                <RadioButton
+                    android:id="@+id/radio_model_2"
+                    style="@style/SettingsModelRadio"
+                    android:text="@string/model_2" />
+
+                <View
+                    android:id="@+id/dot_saturday_2"
+                    android:layout_width="28dp"
+                    android:layout_height="28dp"
+                    android:background="@drawable/settings_dot" />
+
+                <View
+                    android:id="@+id/dot_sunday_2"
+                    android:layout_width="28dp"
+                    android:layout_height="28dp"
+                    android:layout_marginStart="12dp"
+                    android:layout_marginLeft="12dp"
+                    android:background="@drawable/settings_dot" />
+            </LinearLayout>
+
+            <!-- Modele 3 -->
+            <LinearLayout
+                android:id="@+id/row_model_3"
+                style="@style/SettingsModelRow">
+
+                <RadioButton
+                    android:id="@+id/radio_model_3"
+                    style="@style/SettingsModelRadio"
+                    android:text="@string/model_3" />
+
+                <TextView
+                    android:id="@+id/text_saturday"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/saturday_short"
+                    android:textSize="18sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/text_sunday"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp"
+                    android:layout_marginLeft="12dp"
+                    android:text="@string/sunday_short"
+                    android:textSize="18sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+        </LinearLayout>
+
         <!-- Boutons du bas -->
         <LinearLayout
             android:layout_width="match_parent"
