@@ -22,4 +22,9 @@
     <string name="reset">Réinitialiser</string>
     <string name="close">Fermer</string>
     <string name="weekend_coloring">Coloration des weekends</string>
+    <string name="model_1">Modèle 1</string>
+    <string name="model_2">Modèle 2</string>
+    <string name="model_3">Modèle 3</string>
+    <string name="saturday_short">Sam</string>
+    <string name="sunday_short">Dim</string>
 </resources>
