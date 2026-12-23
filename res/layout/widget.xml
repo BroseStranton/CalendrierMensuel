@@ -69,6 +69,8 @@
             android:layout_width="40dp"
             android:layout_height="match_parent"
             android:contentDescription="@string/settings"
+            android:paddingTop="0dp"
+            android:paddingBottom="2dp"
             android:src="@drawable/ic_settings" />
     </LinearLayout>
 
