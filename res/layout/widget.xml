@@ -74,11 +74,28 @@
             android:src="@drawable/ic_settings" />
     </LinearLayout>
 
-    <LinearLayout
-        android:id="@+id/calendar"
+    <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1"
-        android:orientation="vertical" />
+        android:layout_weight="1">
+
+        <LinearLayout
+            android:id="@+id/calendar"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="vertical" />
+
+        <!-- Trait place au-dessus du calendrier, pour rester visible malgre
+             les fonds des weekends. 29,5dp = hauteur de la ligne des jours
+             (32dp) moins le decalage des cases (2,5dp). -->
+        <ImageView
+            android:id="@+id/header_line"
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_marginTop="29.5dp"
+            android:background="@color/foreground_full"
+            android:contentDescription="@null"
+            android:visibility="gone" />
+    </FrameLayout>
 
 </LinearLayout>

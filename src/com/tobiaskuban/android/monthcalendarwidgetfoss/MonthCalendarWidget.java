@@ -28,6 +28,7 @@ import android.graphics.Color;
 import android.os.Bundle;
 import android.text.format.DateFormat;
 import android.util.TypedValue;
+import android.view.View;
 import android.widget.RemoteViews;
 
 import java.text.DateFormatSymbols;
@@ -55,6 +56,7 @@ public class MonthCalendarWidget extends AppWidgetProvider {
     static final int MODEL_DARK = 1;    // fonds sombres
     static final int MODEL_BRIGHT = 2;  // fonds vifs
     static final int MODEL_TEXT = 3;    // texte colore, sans fond
+    static final String PREF_HEADER_LINE = "header_line";          // defaut : non
     static final int DEFAULT_TRANSPARENCY = 60;
     static final int MAX_TRANSPARENCY = 90;
 
@@ -211,6 +213,9 @@ public class MonthCalendarWidget extends AppWidgetProvider {
             backgroundColor = Color.argb(alpha, 0, 0, 0);
         }
         rv.setInt(R.id.widget_root, "setBackgroundColor", backgroundColor);
+        // Trait blanc entre les jours et les dates
+        rv.setViewVisibility(R.id.header_line,
+                sp.getBoolean(PREF_HEADER_LINE, false) ? View.VISIBLE : View.GONE);
         boolean weekendColors = sp.getBoolean(PREF_WEEKEND_COLORS, true);
         int weekendModel = sp.getInt(PREF_WEEKEND_MODEL, MODEL_DARK);
 
