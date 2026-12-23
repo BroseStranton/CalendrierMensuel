@@ -13,7 +13,7 @@ import android.widget.TextView;
 
 /**
  * Page de parametres du widget : arriere-plan (activation + transparence)
- * et coloration des weekends (activation + modele). Chaque changement est enregistre tout de suite
+ * et coloration des weekends (activation + modele), trait sous les jours. Chaque changement est enregistre tout de suite
  * et le widget est redessine.
  */
 public class SettingsActivity extends Activity {
@@ -24,6 +24,7 @@ public class SettingsActivity extends Activity {
     private SeekBar seekTransparency;
     private TextView transparencyValue;
     private CheckBox checkWeekend;
+    private CheckBox checkHeaderLine;
     private View weekendModels;
     // Dans l'ordre : modeles 1, 2 et 3
     private final RadioButton[] radioModels = new RadioButton[3];
@@ -39,6 +40,8 @@ public class SettingsActivity extends Activity {
         transparencyValue = (TextView) findViewById(R.id.transparency_value);
         checkWeekend = (CheckBox) findViewById(R.id.check_weekend);
 
+        checkHeaderLine = (CheckBox) findViewById(R.id.check_header_line);
+
         // Le slider va de 0 a 90 % par pas de 5 % : 19 positions (0 a 18)
         seekTransparency.setMax(MonthCalendarWidget.MAX_TRANSPARENCY / STEP);
 
@@ -51,6 +54,7 @@ public class SettingsActivity extends Activity {
         seekTransparency.setProgress(transparency / STEP);
         transparencyValue.setText(transparency + " %");
         checkWeekend.setChecked(sp.getBoolean(MonthCalendarWidget.PREF_WEEKEND_COLORS, true));
+        checkHeaderLine.setChecked(sp.getBoolean(MonthCalendarWidget.PREF_HEADER_LINE, false));
         updateSliderEnabled(backgroundOn);
 
         setUpModels(sp);
@@ -73,6 +77,14 @@ public class SettingsActivity extends Activity {
             }
         });
 
+        checkHeaderLine.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+            @Override
+            public void onCheckedChanged(CompoundButton button, boolean checked) {
+                sp.edit().putBoolean(MonthCalendarWidget.PREF_HEADER_LINE, checked).apply();
+                MonthCalendarWidget.refreshAll(SettingsActivity.this);
+            }
+        });
+
         findViewById(R.id.button_close).setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -86,6 +98,7 @@ public class SettingsActivity extends Activity {
             public void onClick(View v) {
                 checkBackground.setChecked(true);
                 checkWeekend.setChecked(true);
+                checkHeaderLine.setChecked(false);
                 selectModel(sp, MonthCalendarWidget.MODEL_DARK);
                 seekTransparency.setProgress(MonthCalendarWidget.DEFAULT_TRANSPARENCY / STEP);
                 MonthCalendarWidget.refreshAll(SettingsActivity.this);

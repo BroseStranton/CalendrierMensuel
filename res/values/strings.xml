@@ -27,4 +27,5 @@
     <string name="model_3">Modèle 3</string>
     <string name="saturday_short">Sam</string>
     <string name="sunday_short">Dim</string>
+    <string name="header_line">Trait de séparation</string>
 </resources>
