@@ -62,9 +62,7 @@ public class MonthCalendarWidget extends AppWidgetProvider {
 
     // Couleurs des colonnes du week-end : modele 1
     static final int SATURDAY_IN_MONTH = 0xFF2C3640;
-    private static final int SATURDAY_OTHER_MONTH = 0xFF091523;
     static final int SUNDAY_IN_MONTH = 0xFF432726;
-    private static final int SUNDAY_OTHER_MONTH = 0xFF240807;
     // Couleurs des modeles 2 (fond) et 3 (texte)
     static final int SATURDAY_BRIGHT = 0xFF427AFF;
     static final int SUNDAY_BRIGHT = 0xFFFF3033;
@@ -323,19 +321,12 @@ public class MonthCalendarWidget extends AppWidgetProvider {
                     int brightColor = saturday ? SATURDAY_BRIGHT : SUNDAY_BRIGHT;
                     if (weekendModel == MODEL_TEXT) {
                         cellRv.setTextColor(android.R.id.text1, brightColor);
-                    } else if (weekendModel == MODEL_BRIGHT) {
-                        // Les cases vides restent sans fond
-                        if (inMonth) {
-                            cellRv.setInt(android.R.id.text1, "setBackgroundColor", brightColor);
-                        }
                     } else {
-                        int darkColor;
-                        if (inMonth) {
-                            darkColor = saturday ? SATURDAY_IN_MONTH : SUNDAY_IN_MONTH;
-                        } else {
-                            darkColor = saturday ? SATURDAY_OTHER_MONTH : SUNDAY_OTHER_MONTH;
-                        }
-                        cellRv.setInt(android.R.id.text1, "setBackgroundColor", darkColor);
+                        // Une case vide de la premiere ligne (samedi, quand le mois
+                        // commence un dimanche) a la meme couleur qu'une date
+                        int darkColor = saturday ? SATURDAY_IN_MONTH : SUNDAY_IN_MONTH;
+                        cellRv.setInt(android.R.id.text1, "setBackgroundColor",
+                                weekendModel == MODEL_BRIGHT ? brightColor : darkColor);
                     }
                 }
                 if (dayTextSizeDp > 0) {
