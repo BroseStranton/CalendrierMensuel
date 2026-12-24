@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-package com.tobiaskuban.android.monthcalendarwidgetfoss;
+package com.brosestranton.calendriermensuel;
 
 import android.app.PendingIntent;
 import android.appwidget.AppWidgetManager;
@@ -36,11 +36,11 @@ import java.util.Calendar;
 
 public class MonthCalendarWidget extends AppWidgetProvider {
     private static final String ACTION_PREVIOUS_MONTH
-            = "com.tobiaskuban.android.monthcalendarwidgetfoss.action.PREVIOUS_MONTH";
+            = "com.brosestranton.calendriermensuel.action.PREVIOUS_MONTH";
     private static final String ACTION_NEXT_MONTH
-            = "com.tobiaskuban.android.monthcalendarwidgetfoss.action.NEXT_MONTH";
+            = "com.brosestranton.calendriermensuel.action.NEXT_MONTH";
     private static final String ACTION_RESET_MONTH
-            = "com.tobiaskuban.android.monthcalendarwidgetfoss.action.RESET_MONTH";
+            = "com.brosestranton.calendriermensuel.action.RESET_MONTH";
 
     private static final String PREFS_NAME = "calendrier_mensuel";
     private static final String PREF_MONTH = "month";

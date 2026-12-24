@@ -1,4 +1,4 @@
-package com.tobiaskuban.android.monthcalendarwidgetfoss;
+package com.brosestranton.calendriermensuel;
 
 import android.app.Activity;
 import android.content.SharedPreferences;
